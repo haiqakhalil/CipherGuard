@@ -100,8 +100,15 @@ Setup details vary between machines, so use the exact steps from your Irvine32 i
 
 ```
 CipherGuard/
-├── CipherGuard.asm   # Full source code
-└── README.md
+├── CipherGuard.inc   shared constants, macros, PROTO lines
+├── main.asm          entry point + menu dispatch (only file with END main)
+├── menu.asm          ShowMenu + menu text
+├── password.asm      PasswordChecker (count + score)   <- moved from old file
+├── account.asm       RegisterUser, LoginUser, lockout
+├── crypto.asm        EncryptMessage, DecryptMessage, SimulateTamper
+├── intrusion.asm     IntrusionScan
+├── README.md
+└── .gitignore
 ```
 
 ## Limitations
