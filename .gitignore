@@ -1,0 +1,8 @@
+# Build output created by the MASM Runner Run button
+# (bin\ holds the .obj files, main.exe, error files and a working copy of main.asm)
+bin/
+*.obj
+*.exe
+*.err
+*.lst
+*.map
