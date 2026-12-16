@@ -15,7 +15,7 @@ It was built as a Computer Organization and Assembly Language (COAL) project to 
 ## Features
 
 ### 1. Secure Login and Password Checker
-- Scans the password byte by byte and counts uppercase letters, lowercase letters, digits, and symbols
+- Scans the password byte by byte and detects uppercase letters, lowercase letters, digits, and symbols
 - Scores the password on length (8 or more characters) and character variety
 - Rates it as **Weak**, **Medium**, or **Strong**
 - Compares the stored password at login
@@ -47,23 +47,31 @@ Each alert prints the event index and threat type, followed by a summary with th
 - Registers: `EAX`, `EBX`, `ECX`, `EDX`, `ESI`, `EDI` as counters, pointers, and results
 - Arrays and addressing: `OFFSET`, indexed addressing, fixed-size records
 - String handling: byte-by-byte scanning and comparison
-- Control flow: `CMP`, conditional jumps (`JE`, `JNE`, `JG`, `JL`), and `LOOP`
+- Control flow: `CMP`, conditional jumps (`JE`, `JNE`, `JB`, `JA`), and `LOOP`
 - Bitwise operations: `XOR` for encryption
-- Irvine32 I/O: `WriteString`, `ReadString`, `ReadInt`, `Clrscr`, `WaitMsg`, `SetTextColor`
+- Modular programming: separate source files linked together, shared `.inc` file, macros
+- Irvine32 I/O: `WriteString`, `ReadString`, `WriteDec`, `Crlf`, `Clrscr`, `WaitMsg`, `SetTextColor`
 
 ---
 
 ## Menu Overview
 
 ```
-===== CipherGuard =====
+====================================
+          CIPHERGUARD
+     ASSEMBLY SECURITY TOOLKIT
+====================================
 
-1. Register / Login
-2. Encrypt / Decrypt message
-3. Run intrusion scan
-4. Exit
+1. Password Strength Checker
+2. Register User
+3. Login User
+4. Encrypt Message
+5. Decrypt Message
+6. Simulate Tampering
+7. Intrusion Detection Scan
+0. Exit
 
-Enter choice:
+Enter your choice:
 ```
 
 ---
@@ -71,28 +79,29 @@ Enter choice:
 ## Requirements
 
 - Windows
-- Visual Studio with the MASM (x86) build customization enabled
-- [Irvine32 library](http://www.kipirvine.com/asm/) (from Kip Irvine's *Assembly Language for x86 Processors*)
+- [Visual Studio Code](https://code.visualstudio.com/)
+- The **MASM Runner** extension (`istareatscreens.masm-runner`), which bundles the JWasm assembler, the JWlink linker and the Irvine32 library
 
-## Build and Run
+## Build and Run (one click)
 
-1. Install the Irvine32 library and set up Visual Studio for MASM by following your course or textbook setup guide.
-2. Create an empty C++ project and set the platform to **x86 (Win32)**.
-3. Enable **MASM** under *Build Customizations*.
-4. Add `CipherGuard.asm` to the project's source files.
-5. Point the project at the Irvine32 include and library folders, and add `irvine32.lib` as a dependency.
-6. Build the solution and run it (**Ctrl + F5**).
+1. In VS Code choose **File > Open Folder** and open the `CipherGuard` folder itself.
+2. Click the **`main.asm`** tab so it is the open file.
+3. Click the **Run** button (the play icon at the top right of the editor).
 
-Setup details vary between machines, so use the exact steps from your Irvine32 installation guide.
+MASM Runner assembles all six modules, links the six `.obj` files with Irvine32, Kernel32 and User32, creates `bin\main.exe` and runs it in the terminal.
+
+Notes:
+- MASM Runner only builds the open file, so `.vscode/settings.json` adds the other five modules to its compile and link commands. If you add a new module, add its name in **both** settings there.
+- Always press Run while the `main.asm` tab is open. Pressing it on a module tab builds that module twice and the linker reports `E2027 redefinition`.
 
 ---
 
 ## Suggested Demo Flow
 
-1. Register a weak password and see the **Weak** rating
-2. Enter the wrong password 3 times to trigger the lockout alert
-3. Encrypt a message, simulate tampering, and decrypt it to see **Tampering detected**
-4. Run the intrusion scan and review the flagged events
+1. Use option 1 to check a weak password and see the **Weak** rating, then a strong one
+2. Register a password (option 2), then enter the wrong password 3 times at login (option 3) to trigger the lockout alert
+3. Encrypt a message (option 4), simulate tampering (option 6), and see **Tampering detected**
+4. Run the intrusion scan (option 7) and review the flagged events (4 suspicious out of 5)
 
 ---
 
@@ -100,16 +109,33 @@ Setup details vary between machines, so use the exact steps from your Irvine32 i
 
 ```
 CipherGuard/
-├── CipherGuard.inc   shared constants, macros, PROTO lines
-├── main.asm          entry point + menu dispatch (only file with END main)
-├── menu.asm          ShowMenu + menu text
-├── password.asm      PasswordChecker (count + score)   <- moved from old file
-├── account.asm       RegisterUser, LoginUser, lockout
-├── crypto.asm        EncryptMessage, DecryptMessage, SimulateTamper
-├── intrusion.asm     IntrusionScan
+├── .vscode/
+│   ├── settings.json    makes the Run button build all six modules
+│   └── tasks.json       backup build task
+├── CipherGuard.inc      shared constants, macros, PROTO lines
+├── main.asm             entry point + menu dispatch (only file with END main)
+├── menu.asm             ShowMenu + menu text
+├── password.asm         PasswordChecker (detect + score)
+├── account.asm          RegisterUser, LoginUser, lockout
+├── crypto.asm           EncryptMessage, DecryptMessage, SimulateTamper
+├── intrusion.asm        IntrusionScan
+├── build.ps1            backup build script
 ├── README.md
 └── .gitignore
 ```
+
+## Development Progress
+
+- [x] Day 1 - project skeleton, menu, empty procedures, one-click build
+- [x] Day 2 - password checker, part 1 (detect character types)
+- [ ] Day 3 - password checker, part 2 (score and Weak/Medium/Strong)
+- [ ] Day 4 - registration, login and lockout
+- [ ] Day 5 - XOR encryption and checksum
+- [ ] Day 6 - decryption and tamper check
+- [ ] Day 7 - intrusion scan, part 1
+- [ ] Day 8 - intrusion scan, part 2
+- [ ] Day 9 - integration and polish
+- [ ] Day 10 - testing and presentation
 
 ## Limitations
 
@@ -134,4 +160,4 @@ Course: Computer Organization and Assembly Language
 
 ## License
 
-This project is for educational purposes. 
+This project is for educational purposes.
