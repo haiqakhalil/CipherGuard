@@ -128,7 +128,7 @@ CipherGuard/
 
 - [x] Day 1 - project skeleton, menu, empty procedures, one-click build
 - [x] Day 2 - password checker, part 1 (detect character types)
-- [ ] Day 3 - password checker, part 2 (score and Weak/Medium/Strong)
+- [x] Day 3 - password checker, part 2 (score and Weak/Medium/Strong)
 - [ ] Day 4 - registration, login and lockout
 - [ ] Day 5 - XOR encryption and checksum
 - [ ] Day 6 - decryption and tamper check
