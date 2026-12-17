@@ -1,10 +1,12 @@
 ; ============================================================
 ; password.asm  -  Module 1: Password Strength Checker
 ; DAY 1 : skeleton (data + empty procedure)
-; DAY 2 : read the password, detect which character types it has   <-- this file
-; DAY 3 : score 0-5 and print Weak / Medium / Strong
+; DAY 2 : read the password, detect which character types it has
+; DAY 3 : score 0-5 and print Weak / Medium / Strong               <-- this file
 ; ============================================================
 INCLUDE CipherGuard.inc
+
+MIN_GOOD_LENGTH = 8                   ; a password this long (or longer) earns 1 point
 
 .data
 passPrompt     BYTE "Enter a password to check: ",0
@@ -15,6 +17,9 @@ passUpperLabel BYTE "Uppercase (A-Z)     : ",0
 passLowerLabel BYTE "Lowercase (a-z)     : ",0
 passDigitLabel BYTE "Digits (0-9)        : ",0
 passSpecLabel  BYTE "Special characters  : ",0
+passScoreLabel BYTE "Score               : ",0
+passOutOf      BYTE "/5",0
+passStrongLabel BYTE "Strength            : ",0
 textYes        BYTE "Yes",0
 textNo         BYTE "No",0
 
@@ -25,11 +30,11 @@ hasUpper     BYTE 0                   ; 1 = found an uppercase letter
 hasLower     BYTE 0                   ; 1 = found a lowercase letter
 hasDigit     BYTE 0                   ; 1 = found a digit
 hasSpecial   BYTE 0                   ; 1 = found a symbol
-passScore    DWORD 0                  ; final score, 0 to 5   (used on Day 3)
+passScore    DWORD 0                  ; final score, 0 to 5
 
-labelWeak    BYTE "Weak",0            ; used on Day 3
-labelMedium  BYTE "Medium",0
-labelStrong  BYTE "Strong",0
+labelWeak    BYTE "Weak",0            ; shown for a score of 0, 1 or 2
+labelMedium  BYTE "Medium",0          ; shown for a score of 3 or 4
+labelStrong  BYTE "Strong",0          ; shown for a score of 5
 
 ; ------------------------------------------------------------
 ; ShowFlag label, flag : prints the label, then "Yes" if the flag byte
@@ -51,9 +56,11 @@ ENDM
 .code
 ; ------------------------------------------------------------
 ; PasswordChecker
-;   Asks for a password, then looks at every character and records
-;   which types it contains (upper, lower, digit, special).
-;   Day 3 will turn those four flags + the length into a score.
+;   Asks for a password, records which character types it contains
+;   (upper, lower, digit, special), turns that into a score from 0 to 5
+;   and classifies it as Weak, Medium or Strong.
+;     score = 1 point for length >= 8  +  1 point for each character type found
+;     0-2 = Weak     3-4 = Medium     5 = Strong
 ; ------------------------------------------------------------
 PasswordChecker PROC USES ecx edx esi
     ; ---- 1. read the password ----
@@ -113,7 +120,19 @@ Advance:
     inc  esi                        ; move to the next character
     loop NextChar                   ; ECX = ECX - 1, repeat while ECX is not 0
 
-    ; ---- 4. show what was found ----
+    ; ---- 4. calculate the score (0 to 5) ----
+    mov  eax, 0                     ; start at 0 (EAX = the score so far)
+    cmp  passLength, MIN_GOOD_LENGTH
+    jb   LengthDone                 ; shorter than 8: no point for length
+    inc  eax                        ; +1 for a length of 8 or more
+LengthDone:
+    add  al, hasUpper               ; each flag is 0 or 1, so just add them
+    add  al, hasLower
+    add  al, hasDigit
+    add  al, hasSpecial
+    mov  passScore, eax
+
+    ; ---- 5. show the details, the score and the strength ----
     call Crlf
     ShowText passLenLabel
     mov  eax, passLength
@@ -123,6 +142,24 @@ Advance:
     ShowFlag passLowerLabel, hasLower
     ShowFlag passDigitLabel, hasDigit
     ShowFlag passSpecLabel,  hasSpecial
+
+    ShowText passScoreLabel
+    mov  eax, passScore
+    call WriteDec
+    ShowLine passOutOf
+
+    ShowText passStrongLabel
+    mov  eax, passScore
+    mov  edx, OFFSET labelWeak      ; assume Weak (score 0, 1, 2)
+    cmp  eax, 3
+    jb   ShowStrength
+    mov  edx, OFFSET labelMedium    ; score 3 or 4
+    cmp  eax, 5
+    jb   ShowStrength
+    mov  edx, OFFSET labelStrong    ; score 5
+ShowStrength:
+    call WriteString                ; EDX points at the chosen word
+    call Crlf
     ret
 PasswordChecker ENDP
 END
