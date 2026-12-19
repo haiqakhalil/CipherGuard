@@ -16,9 +16,9 @@
 | 5 | `3`, `wrong2`, then `3`, `wrong3` | Attempts left 1, then **SECURITY ALERT: ACCOUNT LOCKED** | "The third failure sets the lock flag." |
 | 6 | `3` again | ACCOUNT LOCKED, and it does **not** ask for a password | "A locked account refuses before any guess." |
 | 7 | `4`, then `Hello` | Length 5, Checksum **500**, bytes `12 3F 36 36 35` | "Checksum is saved first, then every byte is XORed with key 5Ah." |
-| 8 | `6` | Byte `12 -> 13`, message reads `Iello`, checksums 500 vs 501, **TAMPERING DETECTED** (red) | "An attacker changes one encrypted byte. Decrypting and recomputing the checksum exposes it." |
-| 9 | `4`, `Hello`, then `5` | Decrypted message `Hello`, checksums match (green) | "Untouched data passes the integrity check." |
-| 10 | `7` | Table of 5 events, **4 of 5 suspicious** | "Three rules: failed attempts > 3, packet > 1500, port 23 or 445." |
+| 8 | `6` | 3 steps: sent `12 3F 36 36 35`, attacker changes it to `13 3F 36 36 35`, receiver reads `Iello`; checksums 500 vs 501; **TAMPERING DETECTED** (red) | "An attacker changes one byte of a copy of the encrypted message. Decrypting and recomputing the checksum exposes it. My stored message is never touched." |
+| 9 | `5` | Decrypted message `Hello`, checksums match (green) | "The original is still intact, so untouched data passes the integrity check." |
+| 10 | `7` | Table of 5 events with an alert line under each suspicious one, summary: 1 brute-force, 1 abnormal packet, 2 blacklisted ports, **4 of 5 suspicious** | "Three rules: failed attempts > 3, packet > 1500, port 23 or 445. Each rule has its own yes/no flag." |
 | 11 | `0` | Goodbye. Stay secure! | |
 
 Press any key after each step (the program pauses so the output can be read).
@@ -37,6 +37,8 @@ Press any key after each step (the program pauses so the output can be read).
 | Option 4 with empty input | "Nothing was encrypted", old message kept | [ ] |
 | Message of exactly 100 and of 101 characters | Both work; 101 is cut to 100 | [ ] |
 | Message `ZZZ` | Encrypts to `00 00 00` and decrypts back | [ ] |
+| Option 6 three times in a row | Same result every time (`12 -> 13`, detected) | [ ] |
+| Option 5 after option 6 | Original message still intact | [ ] |
 | Option 7 twice | Always "4 of 5" (no accumulation) | [ ] |
 
 ## Viva: what each procedure does
@@ -51,10 +53,10 @@ Press any key after each step (the program pauses so the output can be read).
 | `EncryptMessage` | crypto.asm | Saves the checksum, XORs every byte with `XOR_KEY`, erases the typed plaintext. |
 | `ChecksumOf` | crypto.asm | Adds up all the bytes of a buffer into `EAX`. |
 | `XorBytes` | crypto.asm | XORs `ECX` bytes with the key; the same routine encrypts and decrypts. |
-| `VerifyIntegrity` | crypto.asm | Decrypts, recomputes the checksum, compares with the saved one. |
+| `VerifyIntegrity` | crypto.asm | Decrypts the bytes `ESI` points at, recomputes the checksum, compares with the saved one. |
 | `DecryptMessage` | crypto.asm | Shows the recovered text and the verdict. |
-| `SimulateTamper` | crypto.asm | Changes one encrypted byte, then runs the integrity check. |
-| `IntrusionScan` | intrusion.asm | Walks the event table 3 numbers at a time, sets one bit per broken rule, prints status and total. |
+| `SimulateTamper` | crypto.asm | Copies the encrypted message, changes one byte of the copy, then runs the integrity check (the stored message is never touched). |
+| `IntrusionScan` | intrusion.asm | Walks the event table 3 numbers at a time, sets one yes/no flag per rule, prints status plus an alert line per broken rule, then a summary. |
 
 ## Viva: concept questions
 
@@ -62,7 +64,7 @@ Press any key after each step (the program pauses so the output can be read).
 - **Why `ReadString` and not `ReadInt` for the menu?** `ReadInt` returns 0 for an empty line, so pressing Enter would quit. Reading text lets us reject it.
 - **What does `USES` do?** It pushes the listed registers on entry and pops them before `RET`, so the caller's registers are unchanged.
 - **Macro vs procedure?** A macro (`ShowLine`) is pasted into the code at assembly time; a procedure is one copy reached with `CALL`/`RET`.
-- **Why a bit flag per rule in the scan?** One event can break several rules; `OR` sets a bit and `TEST` reads it.
+- **Why three flags in the scan?** One event can break several rules, so each rule gets its own yes/no flag (0 or 1), like the character-type flags in the password checker.
 - **How are modules joined?** Each `.asm` is assembled to its own `.obj`; the linker resolves the `CALL`s using the names declared with `PROTO` in `CipherGuard.inc`.
 
 ## Viva: honest limitations
@@ -71,4 +73,4 @@ Press any key after each step (the program pauses so the output can be read).
 - A single-byte XOR key is not secure (known-plaintext and frequency attacks break it).
 - Passwords and messages live in plain memory while the program runs, and the password is visible as you type.
 - Registering again resets the account and unlocks it; a real system would require an administrator.
-- The intrusion data is a fixed table, not live traffic.
+- The intrusion data is a fixed table, not live traffic. 
