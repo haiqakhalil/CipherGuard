@@ -1,7 +1,9 @@
 ; ============================================================
 ; main.asm  -  program entry point and menu dispatch
 ; Shows the menu, reads a choice, calls the matching procedure,
-; and repeats until the user chooses 0.
+; waits for a key, and repeats until the user chooses 0.
+; DAY 1 : menu loop + dispatch
+; DAY 9 : Clrscr, WaitMsg and colors                               <-- this file
 ; ============================================================
 INCLUDE CipherGuard.inc
 
@@ -12,8 +14,11 @@ choiceBuffer BYTE 8 DUP(0)     ; the text the user types at the menu
 
 .code
 main PROC
+    SetColor lightGray              ; start from a known color
+
 MenuLoop:
-    call ShowMenu              ; draw menu + "Enter your choice:" prompt
+    call Clrscr                     ; a clean screen for every menu
+    call ShowMenu                   ; draw menu + "Enter your choice:" prompt
 
     ; --- read the choice as TEXT, then check it ourselves ---
     ; (Irvine's ReadInt returns 0 for an empty line, so just pressing
@@ -46,36 +51,45 @@ MenuLoop:
     cmp  eax, 0
     je   DoExit
 
-BadChoice:                     ; anything invalid lands here
+BadChoice:                          ; anything invalid lands here
+    SetColor lightRed
     call Crlf
     ShowLine msgInvalid
-    jmp  MenuLoop
+    SetColor lightGray
+    jmp  AfterAction
 
 DoPassword:
     call PasswordChecker
-    jmp  MenuLoop
+    jmp  AfterAction
 DoRegister:
     call RegisterUser
-    jmp  MenuLoop
+    jmp  AfterAction
 DoLogin:
     call LoginUser
-    jmp  MenuLoop
+    jmp  AfterAction
 DoEncrypt:
     call EncryptMessage
-    jmp  MenuLoop
+    jmp  AfterAction
 DoDecrypt:
     call DecryptMessage
-    jmp  MenuLoop
+    jmp  AfterAction
 DoTamper:
     call SimulateTamper
-    jmp  MenuLoop
+    jmp  AfterAction
 DoIntrusion:
     call IntrusionScan
-    jmp  MenuLoop
+    jmp  AfterAction
+
+AfterAction:                        ; every action ends here
+    call Crlf
+    call WaitMsg                    ; "Press any key..." so the output can be read
+    jmp  MenuLoop                   ; then the screen is cleared and the menu returns
 
 DoExit:
+    SetColor lightGreen
     call Crlf
     ShowLine msgGoodbye
-    exit                       ; Irvine32 macro: ends the program
+    SetColor lightGray
+    exit                            ; Irvine32 macro: ends the program
 main ENDP
 END main
