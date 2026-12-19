@@ -2,7 +2,8 @@
 ; crypto.asm  -  Modules 4, 5, 6: encrypt, decrypt, tamper simulation
 ; DAY 1 : skeleton only (data + empty procedures)
 ; DAY 5 : XOR encryption + checksum
-; DAY 6 : decryption + tamper detection                            <-- this file
+; DAY 6 : decryption + tamper detection
+; DAY 6b: simpler, safer tamper demo (works on a COPY)              <-- this file
 ; ============================================================
 INCLUDE CipherGuard.inc
 
@@ -10,26 +11,28 @@ INCLUDE CipherGuard.inc
 msgPrompt      BYTE "Enter a message to encrypt: ",0
 msgEmptyMsg    BYTE "Message cannot be empty. Nothing was encrypted.",0
 encDoneMsg     BYTE "Message encrypted with XOR (key 5Ah).",0
-encLenLabel    BYTE "Message length        : ",0
-encSumLabel    BYTE "Checksum (original)   : ",0
-encHexLabel    BYTE "Encrypted bytes (hex) : ",0
-
 noMessageMsg   BYTE "Nothing is encrypted yet. Use option 4 first.",0
-decTextLabel   BYTE "Decrypted message    : ",0
-sumThenLabel   BYTE "Checksum (original)   : ",0
-sumNowLabel    BYTE "Checksum (decrypted)  : ",0
 okMsg          BYTE "RESULT: checksums match - the message is intact.",0
 tamperMsg      BYTE "*** RESULT: TAMPERING DETECTED - the checksums do not match! ***",0
-tamperAttack   BYTE "An attacker changes the first encrypted byte: ",0
-tamperArrow    BYTE " -> ",0
-tamperCheck    BYTE "Running the integrity check (decrypt, then recompute the checksum)...",0
-tamperNote     BYTE "The stored encrypted message is now corrupted. Use option 4 to start over.",0
+tamperTitle    BYTE "--- TAMPERING DEMO (your stored message is not touched) ---",0
+tamperNote     BYTE "Your stored message was NOT changed. Use option 5 to decrypt the original.",0
+
+; labels (all the same width so the colons line up)
+encLenLabel    BYTE "Message length             : ",0
+sumThenLabel   BYTE "Checksum (original)        : ",0
+encHexLabel    BYTE "Encrypted bytes (hex)      : ",0
+decTextLabel   BYTE "Decrypted message          : ",0
+sumNowLabel    BYTE "Checksum (decrypted)       : ",0
+tamStep1       BYTE "1. Encrypted bytes (sent)  : ",0
+tamStep2       BYTE "2. Attacker changes byte 1 : ",0
+tamStep3       BYTE "3. Receiver decrypts to    : ",0
 
 hexDigits      BYTE "0123456789ABCDEF"   ; lookup table used to print hex
 
 plainMsg       BYTE MAX_MSG+1 DUP(0)  ; what the user types (erased after encryption)
-cipherMsg      BYTE MAX_MSG+1 DUP(0)  ; encrypted message (XOR with XOR_KEY)
-decryptedMsg   BYTE MAX_MSG+1 DUP(0)  ; result of decrypting cipherMsg
+cipherMsg      BYTE MAX_MSG+1 DUP(0)  ; the stored encrypted message
+tamperedMsg    BYTE MAX_MSG+1 DUP(0)  ; a COPY of cipherMsg that the "attacker" changes
+decryptedMsg   BYTE MAX_MSG+1 DUP(0)  ; result of decrypting something
 msgLength      DWORD 0                ; number of characters in the message
 storedChecksum DWORD 0                ; checksum saved when the message was encrypted
 currentChecksum DWORD 0               ; checksum recomputed after decrypting
@@ -93,12 +96,11 @@ PrintHexByte PROC USES eax ebx ecx
 PrintHexByte ENDP
 
 ; ------------------------------------------------------------
-; ShowCipherHex  (helper) : prints every encrypted byte as hex
+; ShowHex  (helper) : prints bytes as hex numbers, e.g.  12 3F 36
+;   IN : ESI = address of the bytes, ECX = how many bytes
 ;   (encrypted bytes are often unprintable, so we show them as numbers)
 ; ------------------------------------------------------------
-ShowCipherHex PROC USES eax ecx esi
-    mov  esi, OFFSET cipherMsg
-    mov  ecx, msgLength
+ShowHex PROC USES eax ecx esi
     cmp  ecx, 0
     je   HexDone
 HexLoop:
@@ -110,17 +112,17 @@ HexLoop:
     loop HexLoop
 HexDone:
     ret
-ShowCipherHex ENDP
+ShowHex ENDP
 
 ; ------------------------------------------------------------
 ; VerifyIntegrity  (helper) : the heart of tamper detection
-;   Decrypts cipherMsg into decryptedMsg, recomputes the checksum of the
+;   IN : ESI = address of the ENCRYPTED bytes to check
+;   Decrypts them into decryptedMsg, recomputes the checksum of the
 ;   result and compares it with the checksum saved at encryption time.
 ;   Sets currentChecksum and integrityOk (1 = match, 0 = tampering).
 ; ------------------------------------------------------------
 VerifyIntegrity PROC USES eax ebx ecx esi edi
-    mov  esi, OFFSET cipherMsg
-    mov  edi, OFFSET decryptedMsg
+    mov  edi, OFFSET decryptedMsg   ; (ESI already points at the encrypted bytes)
     mov  ecx, msgLength
     call XorBytes                   ; decrypt (same XOR as encrypting)
     mov  ebx, msgLength
@@ -215,12 +217,14 @@ EncHasText:
     mov  eax, msgLength
     call WriteDec
     call Crlf
-    ShowText encSumLabel
+    ShowText sumThenLabel
     mov  eax, storedChecksum
     call WriteDec
     call Crlf
     ShowText encHexLabel
-    call ShowCipherHex
+    mov  esi, OFFSET cipherMsg
+    mov  ecx, msgLength
+    call ShowHex
     call Crlf
     ret
 EncryptMessage ENDP
@@ -229,7 +233,7 @@ EncryptMessage ENDP
 ; DecryptMessage  (menu option 5)
 ;   Decrypts the stored message, shows it, and checks its checksum.
 ; ------------------------------------------------------------
-DecryptMessage PROC USES edx
+DecryptMessage PROC USES edx esi
     call Crlf
     cmp  hasMessage, 0
     jne  DecHaveMessage
@@ -237,6 +241,7 @@ DecryptMessage PROC USES edx
     ret
 
 DecHaveMessage:
+    mov  esi, OFFSET cipherMsg      ; check the REAL stored message
     call VerifyIntegrity            ; fills decryptedMsg, sets integrityOk
     ShowText decTextLabel
     ShowLine decryptedMsg           ; the recovered message
@@ -246,10 +251,14 @@ DecryptMessage ENDP
 
 ; ------------------------------------------------------------
 ; SimulateTamper  (menu option 6)
-;   Plays the attacker: changes one byte of the stored encrypted
-;   message, then runs the integrity check to show it is detected.
+;   Plays the attacker, step by step:
+;     1. copy the encrypted message (the stored one is never touched)
+;     2. change one byte of the COPY
+;     3. decrypt the copy and compare checksums -> tampering is detected
+;   Because only a copy is changed, you can run this as often as you like
+;   and option 5 still decrypts your original message correctly.
 ; ------------------------------------------------------------
-SimulateTamper PROC USES eax edx
+SimulateTamper PROC USES eax ecx edx esi edi
     call Crlf
     cmp  hasMessage, 0
     jne  TamHaveMessage
@@ -257,18 +266,35 @@ SimulateTamper PROC USES eax edx
     ret
 
 TamHaveMessage:
-    ShowText tamperAttack
-    mov  al, cipherMsg              ; first encrypted byte, before
-    call PrintHexByte
-    ShowText tamperArrow
-    inc  cipherMsg                  ; THE ATTACK: change that one byte by 1
-    mov  al, cipherMsg              ; first encrypted byte, after
-    call PrintHexByte
+    ; ---- copy the encrypted message (length + 1 bytes, to include the ending 0) ----
+    mov  esi, OFFSET cipherMsg
+    mov  edi, OFFSET tamperedMsg
+    mov  ecx, msgLength
+    inc  ecx
+    cld
+    rep  movsb
+
+    ShowLine tamperTitle
+
+    ; ---- step 1: what was sent ----
+    ShowText tamStep1
+    mov  esi, OFFSET cipherMsg
+    mov  ecx, msgLength
+    call ShowHex
     call Crlf
 
-    ShowLine tamperCheck
+    ; ---- step 2: THE ATTACK - change the first byte of the copy by 1 ----
+    inc  tamperedMsg
+    ShowText tamStep2
+    mov  esi, OFFSET tamperedMsg
+    mov  ecx, msgLength
+    call ShowHex
+    call Crlf
+
+    ; ---- step 3: the receiver decrypts the changed copy and checks the checksum ----
+    mov  esi, OFFSET tamperedMsg
     call VerifyIntegrity
-    ShowText decTextLabel
+    ShowText tamStep3
     ShowLine decryptedMsg           ; what the receiver would now read
     call ShowVerdict
     ShowLine tamperNote
