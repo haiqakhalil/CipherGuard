@@ -1,5 +1,7 @@
 ; ============================================================
 ; menu.asm  -  displays the application menu
+; DAY 1 : menu text
+; DAY 9 : colors                                                   <-- this file
 ; ============================================================
 INCLUDE CipherGuard.inc
 
@@ -18,12 +20,16 @@ menuOpt0    BYTE "0. Exit",0
 menuPrompt  BYTE "Enter your choice: ",0
 
 .code
-ShowMenu PROC USES edx
+ShowMenu PROC USES eax edx
     call Crlf
+    SetColor lightCyan              ; banner in cyan
     ShowLine menuBar
+    SetColor white                  ; title in bright white
     ShowLine menuTitle1
     ShowLine menuTitle2
+    SetColor lightCyan
     ShowLine menuBar
+    SetColor lightGray              ; options in the normal color
     call Crlf
     ShowLine menuOpt1
     ShowLine menuOpt2
@@ -34,7 +40,9 @@ ShowMenu PROC USES edx
     ShowLine menuOpt7
     ShowLine menuOpt0
     call Crlf
-    ShowText menuPrompt        ; no new line: the user types right after it
+    SetColor yellow                 ; prompt in yellow
+    ShowText menuPrompt             ; no new line: the user types right after it
+    SetColor lightGray              ; what the user types is normal color
     ret
 ShowMenu ENDP
 END
