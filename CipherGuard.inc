@@ -38,6 +38,14 @@ ShowLine MACRO textLabel
     call Crlf
 ENDM
 
+; SetColor name : change the text color (background stays black).
+; Names come from Irvine32: lightGray, white, lightCyan, lightGreen,
+; lightRed, yellow ...   NOTE: this changes EAX.
+SetColor MACRO colorName
+    mov  eax, colorName + (black * 16)
+    call SetTextColor
+ENDM
+
 ; ---------------- Procedure prototypes ----------------
 ShowMenu        PROTO      ; menu.asm
 PasswordChecker PROTO      ; password.asm
