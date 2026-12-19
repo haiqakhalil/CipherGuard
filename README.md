@@ -98,6 +98,8 @@ Notes:
 
 ## Suggested Demo Flow
 
+The full script with exact keystrokes, an edge-case test sheet and viva answers is in [`DEMO.md`](DEMO.md).
+
 1. Use option 1 to check a weak password and see the **Weak** rating, then a strong one
 2. Register a password (option 2), then enter the wrong password 3 times at login (option 3) to trigger the lockout alert
 3. Encrypt a message (option 4), simulate tampering (option 6), and see **Tampering detected**
@@ -119,7 +121,8 @@ CipherGuard/
 ├── account.asm          RegisterUser, LoginUser, lockout
 ├── crypto.asm           EncryptMessage, DecryptMessage, SimulateTamper
 ├── intrusion.asm        IntrusionScan
-├── build.ps1            backup build script
+├── build.ps1            backup build script (optional)
+├── DEMO.md              demo script and viva notes
 ├── README.md
 └── .gitignore
 ```
@@ -129,13 +132,13 @@ CipherGuard/
 - [x] Day 1 - project skeleton, menu, empty procedures, one-click build
 - [x] Day 2 - password checker, part 1 (detect character types)
 - [x] Day 3 - password checker, part 2 (score and Weak/Medium/Strong)
-- [ ] Day 4 - registration, login and lockout
-- [ ] Day 5 - XOR encryption and checksum
-- [ ] Day 6 - decryption and tamper check
-- [ ] Day 7 - intrusion scan, part 1
-- [ ] Day 8 - intrusion scan, part 2
-- [ ] Day 9 - integration and polish
-- [ ] Day 10 - testing and presentation
+- [x] Day 4 - registration, login and lockout
+- [x] Day 5 - XOR encryption and checksum
+- [x] Day 6 - decryption and tamper check
+- [x] Day 7 - intrusion scan, part 1
+- [x] Day 8 - intrusion scan, part 2
+- [x] Day 9 - integration and polish
+- [x] Day 10 - testing and presentation
 
 ## Limitations
 
