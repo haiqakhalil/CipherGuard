@@ -100,32 +100,6 @@ Enter your choice:
 - [Visual Studio Code](https://code.visualstudio.com/)
 - The **MASM Runner** extension (`istareatscreens.masm-runner`), which bundles the JWasm assembler, the JWlink linker and the Irvine32 library
 
-<<<<<<< HEAD
-=======
-## Build and Run (one click)
-
-1. In VS Code choose **File > Open Folder** and open the `CipherGuard` folder itself.
-2. Click the **`main.asm`** tab so it is the open file.
-3. Click the **Run** button (the play icon at the top right of the editor).
-
-MASM Runner assembles all nine source modules, links the `.obj` files with Irvine32, Kernel32 and User32, creates `bin\main.exe` and runs it in the terminal.
-
-Notes:
-- MASM Runner only builds the open file, so `.vscode/settings.json` adds the other eight modules to its compile and link commands. If you add a new module, add it to **both** settings there.
-- Always press Run while the `main.asm` tab is open. Pressing it on a module tab builds that module twice and the linker reports `E2027 redefinition`.
-
----
-
-## Suggested Demo Flow
-
-The full script with exact keystrokes, an edge-case test sheet and viva answers is in [`DEMO.md`](DEMO.md).
-
-1. Use option 1 to check a weak password and see the **Weak** rating, then a strong one
-2. Register a password (option 2), then enter the wrong password 3 times at login (option 3) to trigger the lockout alert
-3. Encrypt a message (option 4), simulate tampering (option 6), and see **Tampering detected**
-4. Run the intrusion scan (option 7) and review the flagged events (4 suspicious out of 5)
->>>>>>> dabcaae (Update README.md)
-
 ---
 
 ## Project Structure
