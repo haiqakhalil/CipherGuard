@@ -1,7 +1,7 @@
 {
     "terminal.integrated.cwd": "${workspaceFolder}",
 
-    "masmRunner.addCustomCompilerArgumentsAtEnd": "/Fobin\\menu.obj menu.asm /Fobin\\password.obj password.asm /Fobin\\account.obj account.asm /Fobin\\crypto.obj crypto.asm /Fobin\\intrusion.obj intrusion.asm",
+    "masmRunner.addCustomCompilerArgumentsAtEnd": "/Fobin\\menu.obj menu.asm /Fobin\\password.obj password.asm /Fobin\\account.obj account.asm /Fobin\\crypto.obj crypto.asm /Fobin\\intrusion.obj intrusion.asm /Fobin\\password_generator.obj password_generator.asm /Fobin\\audit.obj audit.asm /Fobin\\file_integrity.obj file_integrity.asm",
 
-    "masmRunner.addCustomLinkArgumentsAtEnd": "file bin\\menu.obj file bin\\password.obj file bin\\account.obj file bin\\crypto.obj file bin\\intrusion.obj"
+    "masmRunner.addCustomLinkArgumentsAtEnd": "file bin\\menu.obj file bin\\password.obj file bin\\account.obj file bin\\crypto.obj file bin\\intrusion.obj file bin\\password_generator.obj file bin\\audit.obj file bin\\file_integrity.obj"
 }
