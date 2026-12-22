@@ -8,13 +8,14 @@
 INCLUDE CipherGuard.inc
 
 .data
-msgInvalid   BYTE "Invalid choice. Please type one number from 0 to 7.",0
+msgInvalid   BYTE "Invalid choice. Please type a number from 0 to 10.",0
 msgGoodbye   BYTE "Goodbye. Stay secure!",0
 choiceBuffer BYTE 8 DUP(0)     ; the text the user types at the menu
 
 .code
 main PROC
     SetColor lightGray              ; start from a known color
+    call Randomize                  ; seed the password generator once per run
 
 MenuLoop:
     call Clrscr                     ; a clean screen for every menu
@@ -27,12 +28,24 @@ MenuLoop:
     mov  ecx, SIZEOF choiceBuffer   ; size of that buffer
     call ReadString                 ; EAX = how many characters were typed
     cmp  eax, 1
-    jne  BadChoice                  ; empty line, or more than one character
+    jb   BadChoice                  ; an empty line is not a choice
+    cmp  eax, 2
+    ja   BadChoice                  ; choices contain at most two digits
 
-    movzx eax, choiceBuffer         ; EAX = ASCII code of the typed character
-    sub  eax, '0'                   ; '0'..'7' become 0..7
-    cmp  eax, 7
-    ja   BadChoice                  ; letters, symbols, 8, 9 (unsigned compare)
+    mov  ecx, eax                   ; ECX = characters to parse
+    mov  esi, OFFSET choiceBuffer
+    xor  eax, eax                   ; build the numeric choice in EAX
+ParseChoice:
+    movzx ebx, BYTE PTR [esi]
+    sub  ebx, '0'
+    cmp  ebx, 9
+    ja   BadChoice                  ; reject letters and symbols
+    imul eax, eax, 10
+    add  eax, ebx
+    inc  esi
+    loop ParseChoice
+    cmp  eax, 10
+    ja   BadChoice
 
     cmp  eax, 1
     je   DoPassword
@@ -48,6 +61,12 @@ MenuLoop:
     je   DoTamper
     cmp  eax, 7
     je   DoIntrusion
+    cmp  eax, 8
+    je   DoPasswordGenerator
+    cmp  eax, 9
+    je   DoSecurityAudit
+    cmp  eax, 10
+    je   DoFileIntegrity
     cmp  eax, 0
     je   DoExit
 
@@ -78,6 +97,15 @@ DoTamper:
     jmp  AfterAction
 DoIntrusion:
     call IntrusionScan
+    jmp  AfterAction
+DoPasswordGenerator:
+    call PasswordGenerator
+    jmp  AfterAction
+DoSecurityAudit:
+    call SecurityAudit
+    jmp  AfterAction
+DoFileIntegrity:
+    call FileIntegrityCheck
     jmp  AfterAction
 
 AfterAction:                        ; every action ends here
