@@ -16,6 +16,9 @@ menuOpt4    BYTE "4. Encrypt Message",0
 menuOpt5    BYTE "5. Decrypt Message",0
 menuOpt6    BYTE "6. Simulate Tampering",0
 menuOpt7    BYTE "7. Intrusion Detection Scan",0
+menuOpt8    BYTE "8. Generate Password",0
+menuOpt9    BYTE "9. Security Audit",0
+menuOpt10   BYTE "10. File Integrity Check",0
 menuOpt0    BYTE "0. Exit",0
 menuPrompt  BYTE "Enter your choice: ",0
 
@@ -38,6 +41,9 @@ ShowMenu PROC USES eax edx
     ShowLine menuOpt5
     ShowLine menuOpt6
     ShowLine menuOpt7
+    ShowLine menuOpt8
+    ShowLine menuOpt9
+    ShowLine menuOpt10
     ShowLine menuOpt0
     call Crlf
     SetColor yellow                 ; prompt in yellow
