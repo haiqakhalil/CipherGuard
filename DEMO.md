@@ -19,7 +19,10 @@
 | 8 | `6` | 3 steps: sent `12 3F 36 36 35`, attacker changes it to `13 3F 36 36 35`, receiver reads `Iello`; checksums 500 vs 501; **TAMPERING DETECTED** (red) | "An attacker changes one byte of a copy of the encrypted message. Decrypting and recomputing the checksum exposes it. My stored message is never touched." |
 | 9 | `5` | Decrypted message `Hello`, checksums match (green) | "The original is still intact, so untouched data passes the integrity check." |
 | 10 | `7` | Table of 5 events with an alert line under each suspicious one, summary: 1 brute-force, 1 abnormal packet, 2 blacklisted ports, **4 of 5 suspicious** | "Three rules: failed attempts > 3, packet > 1500, port 23 or 445. Each rule has its own yes/no flag." |
-| 11 | `0` | Goodbye. Stay secure! | |
+| 11 | `8` | A 16-character password with uppercase, lowercase, digit and symbol | "The generator shuffles required character types into the output. Irvine32's PRNG is for demonstration only." |
+| 12 | `9` | Current account and message status, plus recommendations | "The audit queries the account and encryption modules; it does not inspect live network traffic." |
+| 13 | `10`, `1`, then a file path; run `10`, `2`, then the same path | Checksum baseline saved, then integrity verified | "The file is read in chunks. FNV-1a is a non-cryptographic checksum, and this baseline lasts only for this run." |
+| 14 | `0` | Goodbye. Stay secure! | |
 
 Press any key after each step (the program pauses so the output can be read).
 
@@ -40,6 +43,10 @@ Press any key after each step (the program pauses so the output can be read).
 | Option 6 three times in a row | Same result every time (`12 -> 13`, detected) | [ ] |
 | Option 5 after option 6 | Original message still intact | [ ] |
 | Option 7 twice | Always "4 of 5" (no accumulation) | [ ] |
+| Option 8 twice | Both outputs have 16 characters and include all four character types | [ ] |
+| Option 9 before registration/encryption | Reports both states as not configured | [ ] |
+| Option 10 verify before recording | "No baseline yet" | [ ] |
+| Option 10 record, modify file, verify | Reports that the file differs | [ ] |
 
 ## Viva: what each procedure does
 
@@ -57,6 +64,9 @@ Press any key after each step (the program pauses so the output can be read).
 | `DecryptMessage` | crypto.asm | Shows the recovered text and the verdict. |
 | `SimulateTamper` | crypto.asm | Copies the encrypted message, changes one byte of the copy, then runs the integrity check (the stored message is never touched). |
 | `IntrusionScan` | intrusion.asm | Walks the event table 3 numbers at a time, sets one yes/no flag per rule, prints status plus an alert line per broken rule, then a summary. |
+| `PasswordGenerator` | password_generator.asm | Generates and shuffles a 16-character password containing all four character types. |
+| `SecurityAudit` | audit.asm | Queries the account and encrypted-message modules and prints their current session status and recommendations. |
+| `FileIntegrityCheck` | file_integrity.asm | Records or compares an FNV-1a checksum for a selected file, reading it in chunks. |
 
 ## Viva: concept questions
 
@@ -74,3 +84,5 @@ Press any key after each step (the program pauses so the output can be read).
 - Passwords and messages live in plain memory while the program runs, and the password is visible as you type.
 - Registering again resets the account and unlocks it; a real system would require an administrator.
 - The intrusion data is a fixed table, not live traffic. 
+- The password generator is not cryptographically secure.
+- FNV-1a is not a cryptographic hash, and file baselines are not saved after exit.
