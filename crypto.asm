@@ -422,4 +422,22 @@ TamSameLetter:
     ShowLine sameLetterMsg
     ret
 SimulateTamper ENDP
+
+; Checks the stored ciphertext without changing it.
+; EAX = 0 when absent, 1 when intact, or 2 when modified.
+GetMessageStatus PROC USES esi
+    cmp  hasMessage, 0
+    jne  MessageStatusCheck
+    xor  eax, eax
+    ret
+MessageStatusCheck:
+    mov  esi, OFFSET cipherMsg
+    call VerifyIntegrity
+    mov  eax, 2
+    cmp  integrityOk, 0
+    je   MessageStatusDone
+    mov  eax, 1
+MessageStatusDone:
+    ret
+GetMessageStatus ENDP
 END
