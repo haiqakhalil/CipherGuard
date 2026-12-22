@@ -55,5 +55,10 @@ EncryptMessage  PROTO      ; crypto.asm
 DecryptMessage  PROTO      ; crypto.asm
 SimulateTamper  PROTO      ; crypto.asm
 IntrusionScan   PROTO      ; intrusion.asm
+PasswordGenerator PROTO    ; password_generator.asm
+SecurityAudit   PROTO       ; audit.asm
+FileIntegrityCheck PROTO    ; file_integrity.asm
+GetAccountStatus PROTO      ; account.asm: EAX = 0 none, 1 active, 2 locked
+GetMessageStatus PROTO      ; crypto.asm: EAX = 0 none, 1 intact, 2 modified
 
 ENDIF
