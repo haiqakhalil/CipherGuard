@@ -137,4 +137,17 @@ LoginLock:
     ShowLine loginAlertMsg
     ret
 LoginUser ENDP
+
+; EAX = 0 when no account exists, 1 when ready, or 2 when locked.
+GetAccountStatus PROC
+    xor  eax, eax
+    cmp  isRegistered, 0
+    je   AccountStatusDone
+    mov  eax, 1
+    cmp  isLocked, 0
+    je   AccountStatusDone
+    mov  eax, 2
+AccountStatusDone:
+    ret
+GetAccountStatus ENDP
 END
