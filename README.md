@@ -39,6 +39,21 @@ Scans an array of simulated network events and applies three rules:
 
 Each alert prints the event index and threat type, followed by a summary with the total alert count.
 
+### 4. Password Generator
+- Generates a 16-character password containing uppercase, lowercase, digits, and symbols
+- Uses Irvine32's pseudorandom number generator; it is for demonstration, not production credential generation
+
+### 5. Session Security Audit
+- Summarizes whether an account is registered or locked
+- Verifies the stored encrypted message and reports whether its checksum still matches
+- Explains key limitations, including simulated network events and in-memory account state
+
+### 6. File Integrity Check
+- Records or verifies an FNV-1a 32-bit checksum for a selected file
+- Keeps one baseline in memory for the current run and requires the same path when verifying
+- Processes files in chunks, including binary files
+- FNV-1a is not cryptographic and is not suitable for detecting a deliberate attacker
+
 ---
 
 ## Computer Organization Concepts Used
@@ -69,6 +84,9 @@ Each alert prints the event index and threat type, followed by a summary with th
 5. Decrypt Message
 6. Simulate Tampering
 7. Intrusion Detection Scan
+8. Generate Password
+9. Security Audit
+10. File Integrity Check
 0. Exit
 
 Enter your choice:
@@ -82,6 +100,31 @@ Enter your choice:
 - [Visual Studio Code](https://code.visualstudio.com/)
 - The **MASM Runner** extension (`istareatscreens.masm-runner`), which bundles the JWasm assembler, the JWlink linker and the Irvine32 library
 
+<<<<<<< HEAD
+=======
+## Build and Run (one click)
+
+1. In VS Code choose **File > Open Folder** and open the `CipherGuard` folder itself.
+2. Click the **`main.asm`** tab so it is the open file.
+3. Click the **Run** button (the play icon at the top right of the editor).
+
+MASM Runner assembles all nine source modules, links the `.obj` files with Irvine32, Kernel32 and User32, creates `bin\main.exe` and runs it in the terminal.
+
+Notes:
+- MASM Runner only builds the open file, so `.vscode/settings.json` adds the other eight modules to its compile and link commands. If you add a new module, add it to **both** settings there.
+- Always press Run while the `main.asm` tab is open. Pressing it on a module tab builds that module twice and the linker reports `E2027 redefinition`.
+
+---
+
+## Suggested Demo Flow
+
+The full script with exact keystrokes, an edge-case test sheet and viva answers is in [`DEMO.md`](DEMO.md).
+
+1. Use option 1 to check a weak password and see the **Weak** rating, then a strong one
+2. Register a password (option 2), then enter the wrong password 3 times at login (option 3) to trigger the lockout alert
+3. Encrypt a message (option 4), simulate tampering (option 6), and see **Tampering detected**
+4. Run the intrusion scan (option 7) and review the flagged events (4 suspicious out of 5)
+>>>>>>> dabcaae (Update README.md)
 
 ---
 
@@ -90,7 +133,7 @@ Enter your choice:
 ```
 CipherGuard/
 ├── .vscode/
-│   ├── settings.json    makes the Run button build all six modules
+│   ├── settings.json    makes the Run button build all nine modules
 │   └── tasks.json       backup build task
 ├── CipherGuard.inc      shared constants, macros, PROTO lines
 ├── main.asm             entry point + menu dispatch (only file with END main)
@@ -99,6 +142,9 @@ CipherGuard/
 ├── account.asm          RegisterUser, LoginUser, lockout
 ├── crypto.asm           EncryptMessage, DecryptMessage, SimulateTamper
 ├── intrusion.asm        IntrusionScan
+├── password_generator.asm  PasswordGenerator
+├── audit.asm            SecurityAudit + live module status checks
+├── file_integrity.asm   session-only file checksum baseline and verify
 ├── build.ps1            backup build script (optional)
 ├── README.md
 └── .gitignore
@@ -116,12 +162,15 @@ CipherGuard/
 - [x] Day 8 - intrusion scan, part 2
 - [x] Day 9 - integration and polish
 - [x] Day 10 - testing and presentation
+- [x] Day 11 - password generator, session audit and file integrity module
 
 ## Limitations
 
 - XOR encryption with a single-byte key is for demonstration only and is **not secure** for real use
 - The intrusion detector runs on simulated, hardcoded event data
 - Passwords are stored in memory only while the program is running
+- The password generator uses a non-cryptographic pseudorandom source and displays its output
+- File integrity uses a 32-bit checksum and an in-memory baseline; neither is suitable for real security
 
 ## Future Improvements
 
